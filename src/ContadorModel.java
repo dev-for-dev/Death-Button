@@ -22,15 +22,17 @@ public class ContadorModel {
     public int getMortesHoje() {
         return mortesHoje;
     }
+
     public void incrementar() {
         contador++;
         mortesHoje++;
-        salvar(); // Indica que foi um incremento
+        salvar();
     }
 
     public void resetar() {
         contador = 0;
-        salvar(); // Indica que não foi um incremento (reset)
+        mortesHoje = 0;
+        salvar();
     }
 
     private void carregar() {
@@ -45,7 +47,6 @@ public class ContadorModel {
             Document doc = db.parse(arquivo);
             doc.getDocumentElement().normalize();
 
-            // Carrega o contador geral
             NodeList listaTotal = doc.getElementsByTagName("mortes");
             if (listaTotal.getLength() > 0) {
                 this.contador = Integer.parseInt(listaTotal.item(0).getTextContent());
@@ -53,8 +54,7 @@ public class ContadorModel {
                 this.contador = 0;
             }
 
-            // Carrega o contador do dia a partir do histórico
-            this.mortesHoje = 0; // Zera por padrão
+            this.mortesHoje = 0;
             NodeList listaHistorico = doc.getElementsByTagName("historico");
             if (listaHistorico.getLength() > 0) {
                 Element historicoElem = (Element) listaHistorico.item(0);
@@ -91,7 +91,6 @@ public class ContadorModel {
                 doc.appendChild(root);
             }
 
-            // Atualiza o valor total de mortes
             NodeList listaContador = root.getElementsByTagName("mortes");
             Element mortesElem;
             if (listaContador.getLength() > 0) {
@@ -102,7 +101,6 @@ public class ContadorModel {
             }
             mortesElem.setTextContent(Integer.toString(this.contador));
 
-            // Atualiza o histórico
             NodeList listaHistorico = root.getElementsByTagName("historico");
             Element historicoElem;
             if (listaHistorico.getLength() > 0) {
@@ -128,11 +126,8 @@ public class ContadorModel {
                 diaHoje.setAttribute("data", hojeStr);
                 historicoElem.appendChild(diaHoje);
             }
-            // Define o valor do dia com base na variável de instância
             diaHoje.setTextContent(Integer.toString(this.mortesHoje));
 
-
-            // Salva as alterações no arquivo XML
             TransformerFactory tf = TransformerFactory.newInstance();
             Transformer t = tf.newTransformer();
             t.setOutputProperty(OutputKeys.INDENT, "yes");

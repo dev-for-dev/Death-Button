@@ -6,13 +6,11 @@ public class ContadorController {
         this.model = model;
         this.view = view;
 
-        // Configura as ações dos botões
         this.view.addAdicionarMorteListener(e -> adicionarMorte());
         this.view.addResetarListener(e -> resetarContador());
     }
 
     public void iniciar() {
-        // Define o valor inicial na View com base no Model
         view.atualizarContadores(model.getContador(), model.getMortesHoje());
     }
 
